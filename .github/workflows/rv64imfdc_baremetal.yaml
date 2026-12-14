@@ -75,7 +75,13 @@ jobs:
             exit 1
           fi
           # Compressed instructions should be present
-          "$OBJDUMP" -d smoke.elf | grep -q 'c\.' && echo "C extension in use"
+          # (-M no-aliases makes objdump print c.* mnemonics instead of their expanded forms)
+          if "$OBJDUMP" -d -M no-aliases smoke.elf | grep -qE '\sc\.[a-z]'; then
+            echo "C extension in use"
+          else
+            echo "ERROR: no compressed instructions found" >&2
+            exit 1
+          fi
 
       - name: Record build inputs
         working-directory: src
